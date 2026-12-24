@@ -344,7 +344,7 @@ const en = {
   exDayEarlier: 'Previous day',
   exDayLater: 'Next day',
   exWhen: 'When',
-  exSwipeTip: 'Tip: swipe a row left to edit or delete, right to recategorise. Long-press for more.',
+  exSwipeTip: 'Tip: swipe a row left to edit, right to recategorise. Long-press for more.',
   // @agent-notify-en (notification/settings agent adds its English keys below this line)
   notifGoalTitle: 'Good morning! Today’s goal: {amount}',
   notifGoalReadyTitle: 'Good morning! Today’s goal is ready',
@@ -901,7 +901,7 @@ const am: Record<StringKey, string> = {
   exDayEarlier: 'ያለፈው ቀን',
   exDayLater: 'የሚቀጥለው ቀን',
   exWhen: 'መቼ',
-  exSwipeTip: 'ጠቃሚ ምክር፦ ለማስተካከል ወይም ለመሰረዝ ወደ ግራ፣ ምድብ ለመቀየር ወደ ቀኝ ያንሸራትቱ። ለተጨማሪ ረጅም ይጫኑ።',
+  exSwipeTip: 'ጠቃሚ ምክር፦ ለማስተካከል ወደ ግራ፣ ምድብ ለመቀየር ወደ ቀኝ ያንሸራትቱ። ለተጨማሪ ረጅም ይጫኑ።',
   // @agent-notify-am
   notifGoalTitle: 'እንደምን አደሩ! የዛሬ ግብ፦ {amount}',
   notifGoalReadyTitle: 'እንደምን አደሩ! የዛሬ ግብዎ ዝግጁ ነው',

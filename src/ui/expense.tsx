@@ -120,9 +120,9 @@ export function AnimChip({
   );
 }
 
-const ACTIONS_W = 128;
+const ACTIONS_W = 72;
 
-type SwipeHandlers = { onEdit: () => void; onDelete: () => void; onSwipeRight: () => void };
+type SwipeHandlers = { onEdit: () => void; onDelete?: () => void; onSwipeRight: () => void };
 
 type SwipeProps = SwipeHandlers & { onCollapsed: () => void; enabled: boolean; reduceMotion: boolean };
 
@@ -154,10 +154,8 @@ class SwipeController {
       },
       onPanResponderTerminationRequest: () => false,
       onPanResponderRelease: (_, g) => {
-        const w = this.width;
         const end = this.base + g.dx + g.vx * 60;
-        if (end < -Math.max(ACTIONS_W * 1.9, w * 0.55)) this.settle(-w, () => this.props.onDelete());
-        else if (end < -ACTIONS_W / 2) this.settle(-ACTIONS_W);
+        if (end < -ACTIONS_W / 2) this.settle(-ACTIONS_W);
         else if (end > 80) {
           this.settle(0);
           this.props.onSwipeRight();
@@ -212,7 +210,6 @@ export function SwipeRow({
   onCollapsed,
   reduceMotion,
   editLabel,
-  deleteLabel,
   rightLabel,
   ...handlers
 }: SwipeHandlers & {
@@ -222,7 +219,6 @@ export function SwipeRow({
   onCollapsed: () => void;
   reduceMotion: boolean;
   editLabel: string;
-  deleteLabel: string;
   rightLabel: string;
 }) {
   const c = useColors();
@@ -281,7 +277,6 @@ export function SwipeRow({
         {showLeft && (
           <View style={{ position: 'absolute', top: 0, bottom: 0, right: 0, width: ACTIONS_W, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-evenly' }}>
             {actionBtn('pencil', '#1E7A3E', editLabel, handlers.onEdit)}
-            {actionBtn('trash-can-outline', c.error, deleteLabel, handlers.onDelete)}
           </View>
         )}
         {showRight && (

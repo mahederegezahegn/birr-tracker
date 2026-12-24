@@ -10,7 +10,7 @@ import type { Category, Transaction } from '@/data/types';
 import { useT, type StringKey } from '@/i18n';
 import { runSync, SyncBlockedError } from '@/sync/run';
 import { radius, space, useColors } from '@/theme';
-import { AnimChip, BANK_COLORS, BankAvatar, RuleOfferBar, SwipeRow, UndoBar, useReduceMotion, useRuleOffer } from '@/ui/expense';
+import { AnimChip, BANK_COLORS, BankAvatar, RuleOfferBar, SwipeRow, useReduceMotion, useRuleOffer } from '@/ui/expense';
 import { CategoryIcon, TransactionRow, useCountUp } from '@/ui/finance';
 import { MAX_WIDTH, Sheet, toast } from '@/ui/layout';
 import { AppText, Button, EmptyState, FadeIn, Icon, IconButton, ListRow } from '@/ui/primitives';
@@ -18,7 +18,6 @@ import { AppText, Button, EmptyState, FadeIn, Icon, IconButton, ListRow } from '
 const NATIVE = Platform.OS !== 'web';
 /** Only the first rows get the entrance animation: long lists stay cheap. */
 const ANIMATED_ROWS = 12;
-const UNDO_MS = 5000;
 /** Activity opens on this month; "Clear filters" comes back here. */
 const ACTIVITY_DEFAULT: ActivityFilter = { ...DEFAULT_FILTER, range: 'month' };
 const SWIPE_TIP = 'activitySwipe';
@@ -49,8 +48,6 @@ export default function ActivityScreen() {
 
   const [selectMode, setSelectMode] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(() => new Set());
-  const [collapsing, setCollapsing] = useState<Set<string>>(() => new Set());
-  const [undo, setUndo] = useState<{ message: string; txs: Transaction[]; at: number } | null>(null);
   const [menuId, setMenuId] = useState<string | null>(null);
   const [catPicker, setCatPicker] = useState<CatPicker | null>(null);
   const [addOpen, setAddOpen] = useState(false);
@@ -77,31 +74,6 @@ export default function ActivityScreen() {
   };
   const ruleOffer = useRuleOffer();
 
-  // Undo window: after UNDO_MS the deletion is final.
-  useEffect(() => {
-    if (!undo) return;
-    const timer = setTimeout(() => setUndo(null), UNDO_MS);
-    return () => clearTimeout(timer);
-  }, [undo]);
-
-  const showUndo = (txs: Transaction[]) => {
-    if (!txs.length) return;
-    const message = txs.length === 1 ? t('exDeleted') : t('exDeletedN', { n: txs.length });
-    setUndo((prev) => ({ message, txs, at: (prev?.at ?? 0) + 1 }));
-  };
-
-  /** Single row: collapse animation first, then the store delete (see finishDelete). */
-  const requestDelete = (id: string) => setCollapsing((prev) => new Set(prev).add(id));
-  const finishDelete = (id: string) => {
-    setCollapsing((prev) => {
-      const next = new Set(prev);
-      next.delete(id);
-      return next;
-    });
-    const removed = actions.deleteTransaction(id);
-    if (removed) showUndo([removed]);
-  };
-
   const exitSelect = () => {
     setSelectMode(false);
     setSelected(new Set());
@@ -113,10 +85,6 @@ export default function ActivityScreen() {
       else next.add(id);
       return next;
     });
-  const bulkDelete = () => {
-    showUndo(actions.deleteTransactions([...selected]));
-    exitSelect();
-  };
 
   const openDetail = (id: string) => router.push({ pathname: '/transaction/[id]', params: { id } });
   const kindOf = (tx: Transaction): Category['kind'] => (tx.direction === 'credit' ? 'income' : 'expense');
@@ -230,7 +198,6 @@ export default function ActivityScreen() {
           count={selected.size}
           onAll={() => setSelected(new Set(filtered.map((x) => x.id)))}
           onRecategorize={() => selected.size && setCatPicker({ ids: [...selected], kind: null })}
-          onDelete={() => selected.size && bulkDelete()}
           onDone={exitSelect}
         />
       )}
@@ -285,19 +252,14 @@ export default function ActivityScreen() {
           const row = (
             <SwipeRow
               enabled={!selectMode}
-              collapsed={collapsing.has(item.id)}
-              onCollapsed={() => finishDelete(item.id)}
+              collapsed={false}
+              onCollapsed={() => undefined}
               reduceMotion={reduce}
               editLabel={t('exEdit')}
-              deleteLabel={t('delete')}
               rightLabel={t('exRecategorize')}
               onEdit={() => {
                 markTipSeen();
                 openDetail(item.id);
-              }}
-              onDelete={() => {
-                markTipSeen();
-                requestDelete(item.id);
               }}
               onSwipeRight={() => {
                 markTipSeen();
@@ -319,24 +281,13 @@ export default function ActivityScreen() {
         }}
       />
 
-      <UndoBar
-        key={undo?.at}
-        message={undo?.message ?? null}
-        bottom={space.lg}
-        actionLabel={t('exUndo')}
-        onAction={() => {
-          if (undo) actions.restoreTransactions(undo.txs);
-          setUndo(null);
-        }}
-      />
-
       <RuleOfferBar
         key={ruleOffer.offer?.at}
         message={ruleOffer.message}
         actionLabel={ruleOffer.actionLabel}
         onAccept={ruleOffer.accept}
         onDismiss={ruleOffer.dismiss}
-        bottom={undo ? space.lg + 64 : space.lg}
+        bottom={space.lg}
       />
 
       <Sheet visible={!!menuTx} onClose={() => setMenuId(null)} title={t('exQuickActions')}>
@@ -388,15 +339,6 @@ export default function ActivityScreen() {
                 setSelectMode(true);
                 setSelected(new Set([menuTx.id]));
                 setMenuId(null);
-              }}
-            />
-            <ListRow
-              title={t('exDeleteTx')}
-              icon="trash-can-outline"
-              danger
-              onPress={() => {
-                setMenuId(null);
-                requestDelete(menuTx.id);
               }}
             />
           </View>
@@ -490,7 +432,7 @@ function NewSmsPill({ label, reduce }: { label: string; reduce: boolean }) {
   );
 }
 
-function SelectBar({ count, onAll, onRecategorize, onDelete, onDone }: { count: number; onAll: () => void; onRecategorize: () => void; onDelete: () => void; onDone: () => void }) {
+function SelectBar({ count, onAll, onRecategorize, onDone }: { count: number; onAll: () => void; onRecategorize: () => void; onDone: () => void }) {
   const c = useColors();
   const { t } = useT();
   return (
@@ -502,7 +444,6 @@ function SelectBar({ count, onAll, onRecategorize, onDelete, onDone }: { count: 
           </AppText>
           <IconButton icon="select-all" label={t('exSelectAll')} color={c.onPrimary} onPress={onAll} />
           <IconButton icon="tag-outline" label={t('exRecategorize')} color={c.onPrimary} onPress={onRecategorize} />
-          <IconButton icon="trash-can-outline" label={t('delete')} color={c.onPrimary} onPress={onDelete} />
           <IconButton icon="close" label={t('exDone')} color={c.onPrimary} onPress={onDone} />
         </View>
       </View>

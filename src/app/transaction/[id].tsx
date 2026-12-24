@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { ScrollView, Switch, TextInput, View } from 'react-native';
 
 import { formatEtb, parseEtbInput } from '@/data/money';
@@ -25,15 +25,6 @@ export default function TransactionDetail() {
   const [amountText, setAmountText] = useState(tx ? String(tx.amount / 100) : '');
   const [payee, setPayee] = useState(tx?.counterparty ?? '');
   const [when, setWhen] = useState(tx?.occurredAt ?? 0);
-  const [confirmDelete, setConfirmDelete] = useState(false);
-
-  // The delete button needs a second tap within 4 s.
-  useEffect(() => {
-    if (!confirmDelete) return;
-    const timer = setTimeout(() => setConfirmDelete(false), 4000);
-    return () => clearTimeout(timer);
-  }, [confirmDelete]);
-
   if (!tx) return <EmptyState icon="file-question-outline" title="Transaction not found" />;
 
   const account = s.accounts.find((a) => a.id === tx.accountId);
@@ -50,13 +41,6 @@ export default function TransactionDetail() {
     actions.updateTransaction(tx.id, { categoryId, note: note.trim() || undefined, isInternalTransfer: internal });
     if (manual && parsedAmount) actions.editManualTransaction(tx.id, { amount: parsedAmount, counterparty: payee.trim() || tx.counterparty, occurredAt: when });
     toast(t('saved'));
-    router.back();
-  };
-
-  const remove = () => {
-    if (!confirmDelete) return setConfirmDelete(true);
-    actions.deleteTransaction(tx.id);
-    toast(t('exDeleted'));
     router.back();
   };
 
@@ -212,7 +196,6 @@ export default function TransactionDetail() {
       />
 
       {canLearn && !offerLearn && !isCredit && <Button label={t('createRule')} kind="tonal" icon="auto-fix" onPress={createRule} style={{ marginTop: space.lg }} />}
-      <Button label={confirmDelete ? t('exTapAgain') : t('exDeleteTx')} kind="danger" icon="trash-can-outline" onPress={remove} style={{ marginTop: space.md }} />
     </Screen>
   );
 }
