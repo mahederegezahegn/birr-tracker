@@ -1,0 +1,7 @@
+{
+  "name": "sms",
+  "version": "0.1.0",
+  "private": true,
+  "main": "index.ts",
+  "description": "Read SMS inbox and receive new SMS (Android only)"
+}
