@@ -122,6 +122,8 @@ export type Settings = {
   tipsSeen: string[];
   /** When the user last opened Activity: SMS transactions/reviews newer than this show as a badge. */
   smsSeenAt: number;
+  /** Waiter shift. Missing or startedAt null = off duty. */
+  shift?: { startedAt: number | null; lastCheckOutAt: number | null };
   onboarded: boolean;
 };
 
