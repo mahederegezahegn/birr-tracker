@@ -61,7 +61,6 @@ export default function ActivityScreen() {
   const catById = useMemo(() => new Map(s.categories.map((x) => [x.id, x])), [s.categories]);
   const accById = useMemo(() => new Map(s.accounts.map((a) => [a.id, a])), [s.accounts]);
   const newSms = useMemo(() => smsToday(s.transactions, now), [s.transactions, now]);
-  const hasCash = useMemo(() => s.transactions.some((x) => x.accountId === null), [s.transactions]);
   const menuTx = menuId ? s.transactions.find((x) => x.id === menuId) : undefined;
   // This month is the default view, so it does not count as an active filter.
   const active = isFilterActive({ ...filter, range: filter.range === ACTIVITY_DEFAULT.range ? 'all' : filter.range });
@@ -144,18 +143,7 @@ export default function ActivityScreen() {
 
       <SummaryStrip spent={summary.spent} income={summary.income} count={summary.count} />
 
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: c.surfaceBright, borderRadius: radius.pill, paddingHorizontal: space.md, borderWidth: 1, borderColor: c.outlineVariant }}>
-        <Icon name="magnify" size={20} color={c.textMuted} />
-        <TextInput
-          value={filter.query}
-          onChangeText={(query) => patch({ query })}
-          placeholder={t('exSearch')}
-          placeholderTextColor={c.textMuted}
-          style={{ flex: 1, paddingVertical: 11, color: c.text, fontSize: 15, outlineWidth: 0 }}
-          accessibilityLabel={t('exSearch')}
-          returnKeyType="search"
-        />
-        {filter.query.length > 0 && <IconButton icon="close-circle" label={t('clearFilters')} color={c.textMuted} onPress={() => patch({ query: '' })} />}
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end' }}>
         <IconButton
           icon={filter.sort === 'newest' ? 'sort-clock-descending-outline' : 'sort-numeric-descending'}
           label={filter.sort === 'newest' ? t('exSortNewest') : t('exSortLargest')}
@@ -163,29 +151,6 @@ export default function ActivityScreen() {
           onPress={() => patch({ sort: filter.sort === 'newest' ? 'largest' : 'newest' })}
         />
       </View>
-
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm }}>
-        <AnimChip label={t('exAll')} selected={!filter.source} onPress={() => patch({ source: null })} reduceMotion={reduce} />
-        {s.accounts.map((a) => (
-          <AnimChip key={a.id} label={a.label} dot={BANK_COLORS[a.bank]} selected={filter.source === a.id} onPress={() => patch({ source: filter.source === a.id ? null : a.id })} reduceMotion={reduce} />
-        ))}
-        {hasCash && <AnimChip label={t('cash')} dot={BANK_COLORS.cash} selected={filter.source === 'cash'} onPress={() => patch({ source: filter.source === 'cash' ? null : 'cash' })} reduceMotion={reduce} />}
-      </ScrollView>
-
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm }}>
-        <AnimChip label={t('exAll')} icon="shape-outline" selected={!filter.categoryId} onPress={() => patch({ categoryId: null })} reduceMotion={reduce} />
-        {categoryChoices.map((cat) => (
-          <AnimChip
-            key={cat.id}
-            label={categoryName(cat)}
-            icon={cat.icon}
-            iconColor={cat.color}
-            selected={filter.categoryId === cat.id}
-            onPress={() => patch({ categoryId: filter.categoryId === cat.id ? null : cat.id })}
-            reduceMotion={reduce}
-          />
-        ))}
-      </ScrollView>
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm, alignItems: 'center' }}>
         {RANGES.map((r) => (

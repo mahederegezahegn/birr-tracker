@@ -28,7 +28,6 @@ import { AppText, Icon, type IconName } from '@/ui/primitives';
 const TABS: Record<string, { label: StringKey; icon: IconName; iconActive: IconName }> = {
   index: { label: 'tabHome', icon: 'home-outline', iconActive: 'home' },
   activity: { label: 'tabActivity', icon: 'receipt-text-outline', iconActive: 'receipt-text' },
-  budgets: { label: 'tabBudgets', icon: 'wallet-outline', iconActive: 'wallet' },
   reports: { label: 'tabReports', icon: 'chart-box-outline', iconActive: 'chart-box' },
 };
 
@@ -270,7 +269,6 @@ export default function TabsLayout() {
     <Tabs tabBar={(props) => <TabBar {...props} />} screenOptions={{ header: () => <AppBar /> }}>
       <Tabs.Screen name="index" />
       <Tabs.Screen name="activity" />
-      <Tabs.Screen name="budgets" />
       <Tabs.Screen name="reports" />
     </Tabs>
   );
