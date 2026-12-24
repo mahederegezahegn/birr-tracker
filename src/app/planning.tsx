@@ -9,10 +9,10 @@ import type { AppState } from '@/data/types';
 import { useToday } from '@/data/useToday';
 import { useT } from '@/i18n';
 import { radius, space, useColors } from '@/theme';
-import { go, shortDate } from '@/ui/insightCards';
+import { shortDate } from '@/ui/insightCards';
 import { Screen } from '@/ui/layout';
 import { Tilt3D } from '@/ui/motion';
-import { AppText, Button, Card, Chip, Icon, Segmented } from '@/ui/primitives';
+import { AppText, Card, Chip, Icon, Segmented } from '@/ui/primitives';
 
 const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
 
@@ -147,7 +147,6 @@ export default function PlanningScreen() {
             ) : (
               <>
                 <AppText variant="body">{t('planNoBudget')}</AppText>
-                <Button label={t('setMonthlyBudget')} kind="tonal" compact icon="wallet-plus-outline" style={{ alignSelf: 'flex-start', marginTop: space.xs }} onPress={() => go('/budgets')} />
               </>
             )}
           </View>

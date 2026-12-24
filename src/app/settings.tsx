@@ -1,14 +1,11 @@
 import { router, type Href } from 'expo-router';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { AppState as RNAppState, Linking, Switch, View } from 'react-native';
 
-import { formatEtb } from '@/data/money';
-import { dailyBudget } from '@/data/selectors';
 import { actions, getState, isStorageEncrypted, storageKind, useApp } from '@/data/store';
 import { reconcile, syncWatchedSenders } from '@/import/reconcile';
 import type { LockTimeout } from '@/data/types';
 import { lockNow } from '@/features/lock';
-import { useToday } from '@/data/useToday';
 import { useT } from '@/i18n';
 import {
   cancelAllNotifications,
@@ -83,13 +80,6 @@ export default function SettingsScreen() {
   const [batteryOpen, setBatteryOpen] = useState(false);
   const [testOpen, setTestOpen] = useState(false);
   const enabled = senders.filter((x) => x.enabled);
-
-  // Today's goal for the "Daily goal" row (recomputed when the data behind it changes).
-  const budgets = useApp((s) => s.budgets);
-  const transactions = useApp((s) => s.transactions);
-  const todayKey = useToday();
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- todayKey: recompute after midnight
-  const goal = useMemo(() => dailyBudget({ ...getState(), budgets, transactions, settings }), [budgets, transactions, settings, todayKey]);
 
   // Notification permission; re-checked when coming back from the system settings.
   const [permission, setPermission] = useState<NotificationPermission | null>(null);
@@ -178,28 +168,6 @@ export default function SettingsScreen() {
             lockNow();
           }}
         />
-      </Group>
-
-      <Group title={t('notifGoalGroup')}>
-        <ListRow
-          title={goal ? `${t('notifTodaysGoal')} · ${formatEtb(goal.allowance)}` : t('notifTodaysGoal')}
-          subtitle={!goal ? t('notifGoalNone') : goal.custom ? t('notifGoalCustom') : t('notifGoalAuto')}
-          icon="flag-checkered"
-          onPress={() => router.push('/budgets?goal=1')}
-        />
-        {goal?.custom && (
-          <>
-            <Divider />
-            <ListRow
-              title={t('notifGoalReset')}
-              icon="restore"
-              onPress={() => {
-                actions.setDailyGoal(null);
-                toast(t('notifGoalResetDone'));
-              }}
-            />
-          </>
-        )}
       </Group>
 
       <Group title={t('notifGroup')}>

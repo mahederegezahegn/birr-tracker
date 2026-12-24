@@ -143,6 +143,12 @@ export const actions = {
     setState((s) => ({ ...s, senders: s.senders.map((x) => (x.key === key ? { ...x, enabled } : x)) }));
   },
 
+  /** Marks transactions as accepted by the backend (or clears the mark with `at = undefined`). */
+  markSynced(ids: string[], at: number | undefined) {
+    const set = new Set(ids);
+    setState((s) => ({ ...s, transactions: s.transactions.map((t) => (set.has(t.id) ? { ...t, syncedAt: at } : t)) }));
+  },
+
   /** Unmarking an own transfer moves it out of "internal" into its rule or default category. */
   updateTransaction(id: string, patch: Partial<Pick<Transaction, 'categoryId' | 'note' | 'isInternalTransfer'>>) {
     setState((s) => ({

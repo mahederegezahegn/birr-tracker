@@ -4,7 +4,8 @@ import type { AppState } from '@/data/types';
 import { translate, type StringKey } from '@/i18n';
 
 /** Where a tap on a goal notification goes: Budgets, with the "set today's goal" sheet open. */
-export const GOAL_URL = '/budgets?goal=1';
+/** Budgets were removed; the morning notification opens Home. */
+export const GOAL_URL = '/';
 
 export type GoalMessage = { title: string; body: string; data: { url: string } };
 

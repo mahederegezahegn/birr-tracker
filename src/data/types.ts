@@ -61,6 +61,8 @@ export type Transaction = {
   source: 'sms' | 'manual';
   /** Identifies the source SMS so re-scans never import it twice. */
   dedupeKey?: string;
+  /** When the backend accepted this transaction (epoch ms). Unset = Not sent. */
+  syncedAt?: number;
 };
 
 export type ReviewItem = {

@@ -33,4 +33,11 @@ export const MIGRATIONS: { version: number; sql: string }[] = [
       CREATE TABLE processed_sms (dedupe_key TEXT PRIMARY KEY NOT NULL);
     `,
   },
+  {
+    version: 2,
+    sql: `
+      ALTER TABLE transactions ADD COLUMN synced_at INTEGER;
+      CREATE INDEX tx_synced ON transactions (synced_at);
+    `,
+  },
 ];

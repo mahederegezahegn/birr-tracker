@@ -7,7 +7,8 @@ import { translate, type StringKey } from '@/i18n';
 import type { GoalMessage } from './message';
 
 /** Where a tap on a budget alert goes. */
-export const BUDGETS_URL = '/budgets';
+/** Budgets were removed; old budget notifications open Home instead. */
+export const BUDGETS_URL = '/';
 
 export type AlertThreshold = 80 | 100;
 

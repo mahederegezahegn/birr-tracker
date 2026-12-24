@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, type Href } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Animated, Platform, Pressable, ScrollView, SectionList, TextInput, View } from 'react-native';
 
@@ -8,6 +8,7 @@ import { relativeDayLabel } from '@/data/selectors';
 import { actions, useAppState } from '@/data/store';
 import type { Category, Transaction } from '@/data/types';
 import { useT, type StringKey } from '@/i18n';
+import { runSync, SyncBlockedError } from '@/sync/run';
 import { radius, space, useColors } from '@/theme';
 import { AnimChip, BANK_COLORS, BankAvatar, RuleOfferBar, SwipeRow, UndoBar, useReduceMotion, useRuleOffer } from '@/ui/expense';
 import { CategoryIcon, TransactionRow, useCountUp } from '@/ui/finance';
@@ -53,9 +54,14 @@ export default function ActivityScreen() {
   const [menuId, setMenuId] = useState<string | null>(null);
   const [catPicker, setCatPicker] = useState<CatPicker | null>(null);
   const [addOpen, setAddOpen] = useState(false);
+  const [syncTab, setSyncTab] = useState<'notSent' | 'sent'>('notSent');
+  const [sending, setSending] = useState(false);
+  const [syncNote, setSyncNote] = useState<string | null>(null);
 
   const filtered = useMemo(() => filterTransactions(s.transactions, filter, now), [s.transactions, filter, now]);
-  const sections = useMemo(() => buildSections(filtered, filter.sort), [filtered, filter.sort]);
+  const sentCount = useMemo(() => filtered.reduce((n, tx) => (tx.syncedAt != null ? n + 1 : n), 0), [filtered]);
+  const shown = useMemo(() => filtered.filter((tx) => (syncTab === 'sent' ? tx.syncedAt != null : tx.syncedAt == null)), [filtered, syncTab]);
+  const sections = useMemo(() => buildSections(shown, filter.sort), [shown, filter.sort]);
   const summary = useMemo(() => summarize(filtered), [filtered]);
   const position = useMemo(() => new Map(filtered.slice(0, ANIMATED_ROWS).map((tx, i) => [tx.id, i])), [filtered]);
   const catById = useMemo(() => new Map(s.categories.map((x) => [x.id, x])), [s.categories]);
@@ -126,6 +132,25 @@ export default function ActivityScreen() {
     if (selectMode) exitSelect();
   };
 
+  /** Sends the given transactions to the backend; shows a short result line under the header. */
+  const sendTxs = async (txs: Transaction[]) => {
+    if (sending || txs.length === 0) return;
+    setSending(true);
+    setSyncNote(null);
+    try {
+      const r = await runSync(txs);
+      const parts = [t('syncSentN', { n: r.sent })];
+      if (r.rejected.length) parts.push(t('syncRejectedN', { n: r.rejected.length }));
+      if (r.notSent) parts.push(t('syncNotSentN', { n: r.notSent }));
+      setSyncNote(parts.join(' · '));
+    } catch (e) {
+      if (e instanceof SyncBlockedError && e.message === 'login-required') router.push('/login' as Href);
+      else setSyncNote(e instanceof SyncBlockedError ? t('syncInactive') : t('syncFailed'));
+    } finally {
+      setSending(false);
+    }
+  };
+
   const categoryChoices = s.categories.filter((x) => x.id !== 'internal');
   const pickerChoices = catPicker?.kind ? categoryChoices.filter((x) => x.kind === catPicker.kind) : categoryChoices;
 
@@ -142,6 +167,24 @@ export default function ActivityScreen() {
       </View>
 
       <SummaryStrip spent={summary.spent} income={summary.income} count={summary.count} />
+
+      {/* Sent / Not sent: what the backend has accepted. */}
+      <View style={{ flexDirection: 'row', gap: space.sm, alignItems: 'center' }}>
+        <AnimChip label={`${t('syncTabNotSent')} · ${filtered.length - sentCount}`} selected={syncTab === 'notSent'} onPress={() => setSyncTab('notSent')} reduceMotion={reduce} />
+        <AnimChip label={`${t('syncTabSent')} · ${sentCount}`} selected={syncTab === 'sent'} onPress={() => setSyncTab('sent')} reduceMotion={reduce} />
+        <View style={{ flex: 1 }} />
+        {syncTab === 'notSent' && filtered.length - sentCount > 0 && (
+          <Button label={sending ? t('syncSending') : t('syncSend')} kind="tonal" compact icon="cloud-upload-outline" disabled={sending} onPress={() => sendTxs(shown)} />
+        )}
+      </View>
+      {syncNote && (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, backgroundColor: c.surfaceContainer, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: 8 }}>
+          <AppText variant="caption" style={{ flex: 1 }}>
+            {syncNote}
+          </AppText>
+          <Button label={t('syncRetry')} kind="text" compact onPress={() => sendTxs(shown)} />
+        </View>
+      )}
 
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end' }}>
         <IconButton

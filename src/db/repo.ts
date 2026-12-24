@@ -32,6 +32,7 @@ const txRow = (t: Transaction): Row => ({
   is_internal: b(t.isInternalTransfer),
   source: t.source,
   dedupe_key: opt(t.dedupeKey),
+  synced_at: opt(t.syncedAt),
 });
 const reviewRow = (r: ReviewItem): Row => ({ id: r.id, sender_key: r.senderKey, sender_label: r.senderLabel, body: r.body, received_at: r.receivedAt, suggested_amount: opt(r.suggestedAmount), dedupe_key: opt(r.dedupeKey) });
 const budgetRow = (x: Budget): Row => ({ id: x.id, category_id: x.categoryId, limit_amount: x.limit });
@@ -133,6 +134,7 @@ export async function loadState(base: AppState): Promise<AppState | null> {
       isInternalTransfer: !!r.is_internal,
       source: r.source,
       dedupeKey: nn(r.dedupe_key),
+      syncedAt: nn(r.synced_at),
     })),
     reviews: reviews.map((r) => ({ id: r.id, senderKey: r.sender_key, senderLabel: r.sender_label, body: r.body, receivedAt: r.received_at, suggestedAmount: nn(r.suggested_amount), dedupeKey: nn(r.dedupe_key) })),
     budgets: budgets.map((r) => ({ id: r.id, categoryId: r.category_id, limit: r.limit_amount })),
