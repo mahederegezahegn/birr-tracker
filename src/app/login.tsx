@@ -8,7 +8,7 @@ import { TextInput, View } from 'react-native';
 import Constants from 'expo-constants';
 
 import { useColors, space, radius } from '@/theme';
-import { ApiError, login } from '@/sync/api';
+import { ApiError, API_BASE_URL, login } from '@/sync/api';
 import { Screen } from '@/ui/layout';
 import { AppText, Banner, Button } from '@/ui/primitives';
 
@@ -25,6 +25,10 @@ export default function LoginScreen() {
 
   const submit = async () => {
     if (!canSubmit) return;
+    if (!API_BASE_URL) {
+      setError('Backend address is not set yet. Ask the developer to set EXPO_PUBLIC_API_URL.');
+      return;
+    }
     setBusy(true);
     setError(null);
     try {

@@ -220,6 +220,7 @@ export default function RootLayout() {
             <Stack.Screen name="savings" options={{ title: t('savingsTitle') }} />
             <Stack.Screen name="planning" options={{ title: t('planningTitle') }} />
             <Stack.Screen name="sms-test" options={{ title: 'SMS test (developer)' }} />
+            <Stack.Screen name="login" options={{ title: "Log in", presentation: "modal" }} />
           </Stack.Protected>
         </Stack>
         {showLock && <LockScreen />}

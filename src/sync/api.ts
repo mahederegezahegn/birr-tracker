@@ -78,7 +78,13 @@ export async function saveSession(s: Session): Promise<void> {
 
 /** The stored session, or null if it is missing or past its expiry (daily re-login needed). */
 export async function loadSession(now = Date.now()): Promise<Session | null> {
-  const [token, exp, emp] = await Promise.all([SecureStore.getItemAsync(TOKEN_KEY), SecureStore.getItemAsync(EXPIRES_KEY), SecureStore.getItemAsync(EMPLOYEE_KEY)]);
+  // expo-secure-store is native-only; on the web there is no stored session, so treat it as logged out.
+  let token: string | null, exp: string | null, emp: string | null;
+  try {
+    [token, exp, emp] = await Promise.all([SecureStore.getItemAsync(TOKEN_KEY), SecureStore.getItemAsync(EXPIRES_KEY), SecureStore.getItemAsync(EMPLOYEE_KEY)]);
+  } catch {
+    return null;
+  }
   if (!token || !exp || !emp) return null;
   const expiresAt = Number(exp);
   if (!(expiresAt > now)) return null;
