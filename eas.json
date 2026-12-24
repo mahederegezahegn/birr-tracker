@@ -7,13 +7,16 @@
     "development": {
       "developmentClient": true,
       "distribution": "internal",
+      "env": { "EXPO_PUBLIC_API_URL": "https://ckryavyiimzzlwddqckz.supabase.co/functions/v1/api/v1" },
       "android": { "buildType": "apk" }
     },
     "preview": {
       "distribution": "internal",
+      "env": { "EXPO_PUBLIC_API_URL": "https://ckryavyiimzzlwddqckz.supabase.co/functions/v1/api/v1" },
       "android": { "buildType": "apk" }
     },
     "production": {
+      "env": { "EXPO_PUBLIC_API_URL": "https://ckryavyiimzzlwddqckz.supabase.co/functions/v1/api/v1" },
       "android": { "buildType": "apk" }
     }
   }

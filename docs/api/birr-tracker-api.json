@@ -1,7 +1,7 @@
 {
   "$comment": "Birr Tracker mobile <-> backend API contract, v1. Money is integer santim (1 ETB = 100 santim). All times are Unix epoch milliseconds (UTC). All bodies are application/json; UTF-8.",
   "version": "1.0.0",
-  "baseUrl": "https://YOUR-BACKEND-HOST/api/v1",
+  "baseUrl": "https://ckryavyiimzzlwddqckz.supabase.co/functions/v1/api/v1",
   "auth": {
     "scheme": "Bearer",
     "header": "Authorization: Bearer <accessToken>",
